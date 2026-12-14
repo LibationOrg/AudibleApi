@@ -1,9 +1,9 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net11.0</TargetFramework>
+	<TargetFrameworks>net11.0;net10.0</TargetFrameworks>
 	<Nullable>enable</Nullable>
-    <Version>14.2.0.0</Version>
+    <Version>14.2.1</Version>
     <AllowedOutputExtensionsInPackageBuildOutputFolder>
       $(AllowedOutputExtensionsInPackageBuildOutputFolder);.pdb
     </AllowedOutputExtensionsInPackageBuildOutputFolder>
@@ -12,19 +12,11 @@
 	<DebugType>embedded</DebugType>
 	<RepositoryType>Git</RepositoryType>
 	<NeutralLanguage>en</NeutralLanguage>
+    <DebugType>embedded</DebugType>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Dinah.Core" Version="[11.1.0,12.0.0)" />
-	<PackageReference Include="Microsoft.SourceLink.GitHub" Version="[11.0.101,12.0.0)" PrivateAssets="All" />
+    <PackageReference Include="Dinah.Core" Version="[11.1.2,12.0.0)" />
   </ItemGroup>
-
-	<PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
-		<DebugType>embedded</DebugType>
-	</PropertyGroup>
-
-	<PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|AnyCPU'">
-		<DebugType>embedded</DebugType>
-	</PropertyGroup>
 
 </Project>
