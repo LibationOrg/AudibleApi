@@ -17,10 +17,10 @@
 		     which the token types now hold their values in. -->
 		<dependencies>
 			<group targetFramework="net10.0">
-				<dependency id="Dinah.Core" version="[11.1.2,12.0.0)" />
+				<dependency id="Dinah.Core" version="[$DinahVersionMin$,$DinahVersionMax$)" />
 			</group>
 			<group targetFramework="net11.0">
-				<dependency id="Dinah.Core" version="[11.1.2,12.0.0)" />
+				<dependency id="Dinah.Core" version="[$DinahVersionMin$,$DinahVersionMax$)" />
 			</group>
 		</dependencies>
 	</metadata>

@@ -6,18 +6,14 @@ name: build
 on:
   workflow_call:
     inputs:
-      version_override:
-        type: string
-        description: 'Version number override'
-        required: false
       project_file:
         type: string
         description: 'Path to the .csproj file'
         required: true
-      nuspec_file:
-        type: string
-        description: 'Path to the .nuspec file'
-        required: true
+    secrets:
+      sn_private_key:
+        description: 'Strong name private key used to sign the assemblies'
+        required: true      
 
 env:
   DOTNET_CONFIGURATION: 'Release'
@@ -38,18 +34,8 @@ jobs:
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
 
-      - name: Get version
-        id: get_version
-        working-directory: 
-        run: |
-          inputVersion="${{ inputs.version_override }}"
-          if [[ "${#inputVersion}" -gt 0 ]]
-          then
-            version="${inputVersion}"
-          else
-            version="$(grep -Eio -m 1 '<Version>.*</Version>' ${{ inputs.project_file }} | sed -r 's/<\/?Version>//g')"
-          fi
-          echo "version=${version}" >> "${GITHUB_OUTPUT}"
+      - name: Decode Strong Name Private Key
+        run: base64 --decode <<< ${{ secrets.sn_private_key }} > private.snk
 
       - name: Unit Tests
         run: |
@@ -58,9 +44,9 @@ jobs:
       - name: Build and Pack
         id: build_pack
         run: |
-          nuspec_relative=$(realpath --relative-to="$(dirname ${{ inputs.project_file }})" "${{ inputs.nuspec_file }}")
-          dotnet build ${{ inputs.project_file }} -c ${{ env.DOTNET_CONFIGURATION }}
-          dotnet pack ${{ inputs.project_file }} --no-build -c ${{ env.DOTNET_CONFIGURATION }} -o . -p:NuspecFile="$nuspec_relative" -p:NuspecProperties="version=${{ steps.get_version.outputs.version }}"
+          snk_file="$(realpath --relative-to=$(dirname ${{ inputs.project_file }}) private.snk)"
+          dotnet build ${{ inputs.project_file }} -c ${{ env.DOTNET_CONFIGURATION }} -p:PublicSign=false -p:AssemblyOriginatorKeyFile=$snk_file
+          dotnet pack ${{ inputs.project_file }} --no-build -c ${{ env.DOTNET_CONFIGURATION }} -o .
           nupkg=$(ls *.nupkg)
           echo "nupkg=${nupkg}" >> "${GITHUB_OUTPUT}"
 

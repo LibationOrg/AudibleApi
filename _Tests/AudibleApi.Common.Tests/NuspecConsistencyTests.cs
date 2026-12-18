@@ -1,4 +1,5 @@
 using System.IO;
+using System.Text.RegularExpressions;
 using System.Xml.Linq;
 
 namespace NuspecConsistencyTests;
@@ -16,6 +17,9 @@ namespace NuspecConsistencyTests;
 [TestClass]
 public class Dependencies
 {
+	//replaces msbuild property references (like $(property) ) and nuspec properties (like $property$ ) with just the property name
+	private static readonly Regex ReplaceProperties = new Regex(@"\$\(?(\w+)[$)]");
+
 	[TestMethod]
 	public void the_nuspec_declares_the_same_Dinah_Core_the_code_builds_against()
 	{
@@ -24,13 +28,15 @@ public class Dependencies
 		var referenced = PackageReferenceVersion(
 			Path.Combine(repoRoot, "AudibleApi.Common", "AudibleApi.Common.csproj"),
 			"Dinah.Core");
+		referenced = ReplaceProperties.Replace(referenced, "$1");
+
 		var declared = NuspecDependencyVersions(
 			Path.Combine(repoRoot, "AudibleApi.nuspec"),
 			"Dinah.Core");
 
 		Assert.IsNotEmpty(declared, "AudibleApi.nuspec does not declare a dependency on Dinah.Core, but the code builds against it.");
 		Assert.IsTrue(
-			declared.All(v => v == referenced),
+			declared.All(v => ReplaceProperties.Replace(v, "$1") == referenced),
 			"AudibleApi.nuspec declares a different Dinah.Core than AudibleApi.Common references. The nuspec is "
 			+ "what gets packed, so the published package would tell consumers the wrong floor.");
 		

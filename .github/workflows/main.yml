@@ -17,4 +17,5 @@ jobs:
     uses: ./.github/workflows/build.yml
     with:
       project_file: ./AudibleApi/AudibleApi.csproj
-      nuspec_file: ./AudibleApi.nuspec
+    secrets:
+      sn_private_key: ${{ secrets.SN_PRIVATE_KEY  }}

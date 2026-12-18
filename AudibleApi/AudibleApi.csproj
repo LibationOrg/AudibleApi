@@ -1,19 +1,13 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-	<TargetFrameworks>net11.0;net10.0</TargetFrameworks>
-	<Nullable>enable</Nullable>
-    <Version>14.2.1</Version>
-    <AllowedOutputExtensionsInPackageBuildOutputFolder>
-      $(AllowedOutputExtensionsInPackageBuildOutputFolder);.pdb
-    </AllowedOutputExtensionsInPackageBuildOutputFolder>
-	<PublishRepositoryUrl>true</PublishRepositoryUrl>
-	<EmbedUntrackedSources>true</EmbedUntrackedSources>
-	<DebugType>embedded</DebugType>
-	<RepositoryType>Git</RepositoryType>
-	<NeutralLanguage>en</NeutralLanguage>
 	<NoWarn>$(NoWarn);CS0168</NoWarn>
-    <DebugType>embedded</DebugType>
+    <NuspecFile>../AudibleApi.nuspec</NuspecFile>
+    <NuspecProperties>
+      version=$(Version);
+      DinahVersionMin=$(DinahVersionMin);
+      DinahVersionMax=$(DinahVersionMax);
+    </NuspecProperties>
   </PropertyGroup>
 
   <ItemGroup>
