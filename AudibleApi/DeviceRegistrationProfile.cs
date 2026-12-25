@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace AudibleApi;
 
@@ -54,6 +55,11 @@ public sealed class DeviceRegistrationProfile
 	public string OsVersion { get; private init; } = "";
 	public string? OsVersionNumber { get; private init; }
 	public string SoftwareVersion { get; private init; } = "";
+	/// <summary>
+	/// Fiona sidecar GET <c>software_rev</c>. Android registrations need this to receive <c>audible.clip</c> records.
+	/// Null when the profile should omit the parameter.
+	/// </summary>
+	public string? SidecarSoftwareRev { get; private init; }
 	public string UserAgent { get; private init; } = "";
 	public string DownloadUserAgent { get; private init; } = "";
 
@@ -83,6 +89,12 @@ public sealed class DeviceRegistrationProfile
 			_ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "Unknown device registration kind.")
 		};
 
+	/// <summary>Find the registration profile whose <see cref="DeviceType"/> matches an existing token.</summary>
+	public static DeviceRegistrationProfile? FromDeviceType(string? deviceType)
+		=> string.IsNullOrWhiteSpace(deviceType)
+			? null
+			: AllProfiles.FirstOrDefault(profile => profile.DeviceType == deviceType);
+
 	private static DeviceRegistrationProfile CreateCurrentAndroid()
 		=> new()
 		{
@@ -97,6 +109,7 @@ public sealed class DeviceRegistrationProfile
 			OsVersion = Resources.OsVersion,
 			OsVersionNumber = Resources.OsVersionNumber,
 			SoftwareVersion = Resources.SoftwareVersion,
+			SidecarSoftwareRev = Resources.SidecarSoftwareRev,
 			UserAgent = Resources.User_Agent,
 			DownloadUserAgent = Resources.Download_User_Agent,
 			OsFamily = Resources.OsFamily,
@@ -129,6 +142,7 @@ public sealed class DeviceRegistrationProfile
 			OsVersion = "15.0.0",
 			OsVersionNumber = null,
 			SoftwareVersion = "35602678",
+			SidecarSoftwareRev = null,
 			UserAgent = "Mozilla/5.0 (iPhone; CPU iPhone OS 15_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148",
 			DownloadUserAgent = "Audible/671 CFNetwork/1240.0.4 Darwin/20.6.0",
 			OsFamily = null,

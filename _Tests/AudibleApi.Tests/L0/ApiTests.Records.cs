@@ -8,13 +8,16 @@ namespace RecordsTests;
 public class GetRecordsAsync
 {
 	private const string SampleAccessToken = "Atna|access_token_characterization";
+	private const string Asin = "B01N7Y3D6E";
 
 	private class TestIdentityMaintainer : IIdentityMaintainer
 	{
+		public TestIdentityMaintainer(string? deviceType) => DeviceType = deviceType;
+
 		public ISystemDateTime SystemDateTime => StaticSystemDateTime.Future;
 		public Locale Locale => Localization.Get("us");
 		public string? DeviceSerialNumber => "serial";
-		public string? DeviceType => Resources.DeviceType;
+		public string? DeviceType { get; }
 		public string? AmazonAccountId => "amazon id";
 
 		public Task<AccessToken?> GetAccessTokenAsync()
@@ -28,7 +31,38 @@ public class GetRecordsAsync
 	}
 
 	[TestMethod]
-	public async Task includes_software_rev_on_sidecar_get()
+	public async Task android_device_type_includes_software_rev_on_sidecar_get()
+	{
+		var capturedUri = await CaptureSidecarGetUri(Resources.DeviceType);
+
+		capturedUri.AbsolutePath.ShouldBe("/FionaCDEServiceEngine/sidecar");
+		capturedUri.Query.ShouldBe($"?type=AUDI&key={Asin}&software_rev=1513291776");
+	}
+
+	[TestMethod]
+	public async Task iphone_device_type_omits_software_rev_on_sidecar_get()
+	{
+		var capturedUri = await CaptureSidecarGetUri(DeviceRegistrationProfile.Mkb79IPhone.DeviceType);
+
+		capturedUri.AbsolutePath.ShouldBe("/FionaCDEServiceEngine/sidecar");
+		capturedUri.Query.ShouldBe($"?type=AUDI&key={Asin}");
+		capturedUri.Query.ShouldNotContain("software_rev");
+	}
+
+	[TestMethod]
+	[DataRow(null)]
+	[DataRow("")]
+	[DataRow("UNKNOWNDEVICE")]
+	public async Task unknown_or_missing_device_type_omits_software_rev_on_sidecar_get(string? deviceType)
+	{
+		var capturedUri = await CaptureSidecarGetUri(deviceType);
+
+		capturedUri.AbsolutePath.ShouldBe("/FionaCDEServiceEngine/sidecar");
+		capturedUri.Query.ShouldBe($"?type=AUDI&key={Asin}");
+		capturedUri.Query.ShouldNotContain("software_rev");
+	}
+
+	private static async Task<Uri> CaptureSidecarGetUri(string? deviceType)
 	{
 		Uri? capturedUri = null;
 		var handlerMock = Substitute.For<HttpClientHandler>();
@@ -47,15 +81,11 @@ public class GetRecordsAsync
 			});
 
 		var sharer = new HttpClientSharer(handlerMock);
-		var api = new Api(new TestIdentityMaintainer(), sharer);
+		var api = new Api(new TestIdentityMaintainer(deviceType), sharer);
 
-		await api.GetRecordsAsync("B01N7Y3D6E");
+		await api.GetRecordsAsync(Asin);
 
 		capturedUri.ShouldNotBeNull();
-		capturedUri.AbsolutePath.ShouldBe("/FionaCDEServiceEngine/sidecar");
-		capturedUri.Query.ShouldContain("type=AUDI");
-		capturedUri.Query.ShouldContain("key=B01N7Y3D6E");
-		capturedUri.Query.ShouldContain($"software_rev={Resources.SidecarSoftwareRev}");
-		Resources.SidecarSoftwareRev.ShouldBe("1513291776");
+		return capturedUri;
 	}
 }

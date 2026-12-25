@@ -23,6 +23,19 @@ public class DeviceRegistrationProfileTests
 	}
 
 	[TestMethod]
+	public void sidecar_software_rev_is_android_only()
+	{
+		DeviceRegistrationProfile.CurrentAndroid.SidecarSoftwareRev.ShouldBe("1513291776");
+		DeviceRegistrationProfile.Mkb79IPhone.SidecarSoftwareRev.ShouldBeNull();
+		DeviceRegistrationProfile.FromDeviceType(Resources.DeviceType)
+			.ShouldBe(DeviceRegistrationProfile.CurrentAndroid);
+		DeviceRegistrationProfile.FromDeviceType(DeviceRegistrationProfile.Mkb79IPhone.DeviceType)
+			.ShouldBe(DeviceRegistrationProfile.Mkb79IPhone);
+		DeviceRegistrationProfile.FromDeviceType(null).ShouldBeNull();
+		DeviceRegistrationProfile.FromDeviceType("UNKNOWNDEVICE").ShouldBeNull();
+	}
+
+	[TestMethod]
 	public void default_registration_options_use_audible_not_libation()
 	{
 		new RegistrationOptions().DeviceName.ShouldBe("Audible for Android");

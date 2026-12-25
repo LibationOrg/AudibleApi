@@ -100,7 +100,10 @@ public partial class Api
 	{
 		ArgumentValidator.EnsureNotNullOrWhiteSpace(asin, nameof(asin));
 
-		var requestUri = FIONA_SIDECAR_PATH + $"?type=AUDI&key={asin}&software_rev={Resources.SidecarSoftwareRev}";
+		var requestUri = FIONA_SIDECAR_PATH + $"?type=AUDI&key={asin}";
+		var softwareRev = DeviceRegistrationProfile.FromDeviceType(_identityMaintainer.DeviceType)?.SidecarSoftwareRev;
+		if (!string.IsNullOrEmpty(softwareRev))
+			requestUri += $"&software_rev={softwareRev}";
 
 		try
 		{
