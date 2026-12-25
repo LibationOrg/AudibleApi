@@ -100,7 +100,7 @@ public partial class Api
 	{
 		ArgumentValidator.EnsureNotNullOrWhiteSpace(asin, nameof(asin));
 
-		var requestUri = FIONA_SIDECAR_PATH + $"?type=AUDI&key={asin}";
+		var requestUri = FIONA_SIDECAR_PATH + $"?type=AUDI&key={asin}&software_rev={Resources.SidecarSoftwareRev}";
 
 		try
 		{
