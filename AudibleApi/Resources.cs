@@ -16,6 +16,10 @@ public static class Resources
 	internal const string SoftwareVersion = "130050002";
 	internal const string AppVersion = "2090263407";
 	internal const string AppVersionName = "26.34.07";
+	// Fiona sidecar GET omits audible.clip unless software_rev is present.
+	// Captured from Audible for Android 26.51.02 (DeviceType A10KISP2GWF0E4).
+	// SoftwareVersion is the MAP registration field; AppVersion is the Android versionCode.
+	internal const string SidecarSoftwareRev = "1513291776";
 	internal const string AppName = "com.audible.application";
 	internal const string DeviceModel = "sdk_gphone64_x86_64";
 	internal const string DeviceName = @"ranchu\/Google\/" + DeviceModel;
