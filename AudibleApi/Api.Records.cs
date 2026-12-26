@@ -1,8 +1,10 @@
 ﻿using AudibleApi.Common;
 using Dinah.Core;
+using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net;
 using System.Net.Http;
 using System.Threading.Tasks;
 using System.Xml.Linq;
@@ -109,14 +111,18 @@ public partial class Api
 		{
 			var client = Sharer.GetSharedHttpClient(FIONA_DOMAIN);
 			var response = await AdHocAuthenticatedGetAsync(requestUri, client);
-			if (response.IsSuccessStatusCode)
-			{
-				var recordDto = await response.Content.ReadAsDtoAsync<RecordDto>();
-				return recordDto?.Payload?.Records ?? [];
+			if (response.StatusCode is HttpStatusCode.NotFound)
+				return []; // the book has no records
 
-			}
-			else
-				return new(); //Response is 404 if book has no records				
+			// An empty list means "no records", so a failed request must not return one
+			if (!response.IsSuccessStatusCode)
+				throw new ApiErrorException(
+					response.RequestMessage?.RequestUri,
+					new JObject { { "http_response_code", response.StatusCode.ToString() }, { "response", await response.Content.ReadAsStringAsync() } },
+					$"Could not get records for asin: [{asin}]. Response: {response.StatusCode}");
+
+			var recordDto = await response.Content.ReadAsDtoAsync<RecordDto>();
+			return recordDto?.Payload?.Records ?? [];
 		}
 		catch (Exception ex)
 		{

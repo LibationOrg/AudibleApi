@@ -62,6 +62,39 @@ public class GetRecordsAsync
 		capturedUri.Query.ShouldNotContain("software_rev");
 	}
 
+	[TestMethod]
+	public async Task not_found_means_the_book_has_no_records()
+		=> (await GetRecords(HttpStatusCode.NotFound)).ShouldBeEmpty();
+
+	[TestMethod]
+	[DataRow(HttpStatusCode.Unauthorized)]
+	[DataRow(HttpStatusCode.Forbidden)]
+	[DataRow(HttpStatusCode.TooManyRequests)]
+	[DataRow(HttpStatusCode.InternalServerError)]
+	[DataRow(HttpStatusCode.ServiceUnavailable)]
+	public async Task a_failed_request_throws_instead_of_looking_like_no_records(HttpStatusCode statusCode)
+	{
+		var ex = await Should.ThrowAsync<ApiErrorException>(() => GetRecords(statusCode));
+
+		ex.Message.ShouldContain(Asin);
+		ex.Message.ShouldContain(statusCode.ToString());
+	}
+
+	private static async Task<List<IRecord>> GetRecords(HttpStatusCode statusCode)
+	{
+		var handlerMock = Substitute.For<HttpClientHandler>();
+		handlerMock
+			.ProtectedMethod("SendAsync", Arg.Any<HttpRequestMessage>(), Arg.Any<CancellationToken>())
+			.Returns(x => Task.FromResult(new HttpResponseMessage
+			{
+				StatusCode = statusCode,
+				Content = new StringContent(""),
+				RequestMessage = (HttpRequestMessage)x[0]
+			}));
+
+		return await new Api(new TestIdentityMaintainer(Resources.DeviceType), new HttpClientSharer(handlerMock)).GetRecordsAsync(Asin);
+	}
+
 	private static async Task<Uri> CaptureSidecarGetUri(string? deviceType)
 	{
 		Uri? capturedUri = null;
